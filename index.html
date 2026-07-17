@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaadLib — خزانة الكتب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Zain:wght@400;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#152420;
+    --ink-2:#1d332c;
+    --paper:#f2e9d6;
+    --paper-2:#e9deC4;
+    --brass:#c69a4e;
+    --brass-2:#e3bd7a;
+    --plum:#5f3350;
+    --teal:#3a6259;
+    --slate:#2a2620;
+    --muted:#8b8168;
+    --card-shadow: 0 10px 30px rgba(0,0,0,.35);
+    --radius: 4px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #24392f 0%, transparent 60%),
+      radial-gradient(1000px 700px at 110% 10%, #24392f 0%, transparent 55%),
+      var(--ink);
+    color:var(--paper);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    background-attachment:fixed;
+  }
+  .wood-texture{
+    background-image: repeating-linear-gradient(180deg, rgba(255,255,255,.02) 0 2px, transparent 2px 6px);
+  }
+
+  /* ===== Header / Cabinet ===== */
+  header{
+    padding:28px 20px 0;
+    max-width:1180px;
+    margin:0 auto;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+    justify-content:space-between;
+  }
+  .brand-title{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+  }
+  .brand-title h1{
+    font-family:'Lora', serif;
+    font-style:italic;
+    font-weight:700;
+    font-size:2.4rem;
+    margin:0;
+    color:var(--paper);
+    letter-spacing:.5px;
+  }
+  .brand-title .sub{
+    font-family:'Zain', sans-serif;
+    font-weight:800;
+    font-size:1.05rem;
+    color:var(--brass-2);
+    border-right:2px solid var(--brass);
+    padding-right:14px;
+  }
+  .tagline{
+    font-size:.85rem;
+    color:var(--muted);
+    margin-top:4px;
+    font-family:'Inter',sans-serif;
+  }
+  .catalog-badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size:.72rem;
+    color:var(--ink);
+    background:var(--brass);
+    padding:5px 10px;
+    border-radius:2px;
+    letter-spacing:1px;
+    white-space:nowrap;
+  }
+
+  /* ===== Drawer Tabs (language) ===== */
+  .drawers{
+    max-width:1180px;
+    margin:26px auto 0;
+    padding:0 20px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .drawer-tab{
+    position:relative;
+    padding:12px 22px 12px 22px;
+    background:var(--paper);
+    color:var(--slate);
+    border:none;
+    border-radius:6px 6px 0 0;
+    cursor:pointer;
+    font-family:'Zain',sans-serif;
+    font-weight:700;
+    font-size:1.02rem;
+    opacity:.55;
+    transform:translateY(6px);
+    transition:all .25s ease;
+    box-shadow:0 -2px 0 rgba(0,0,0,.15) inset;
+  }
+  .drawer-tab .tab-index{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.65rem;
+    color:var(--muted);
+    display:block;
+    margin-bottom:2px;
+    letter-spacing:1px;
+  }
+  .drawer-tab.active{
+    opacity:1;
+    transform:translateY(0);
+    box-shadow:var(--card-shadow);
+  }
+  .drawer-tab.active[data-lang="ar"]{ border-bottom:4px solid var(--plum); }
+  .drawer-tab.active[data-lang="fr"]{ border-bottom:4px solid var(--teal); }
+  .drawer-tab.active[data-lang="en"]{ border-bottom:4px solid var(--brass); }
+  .drawer-tab.active[data-lang="all"]{ border-bottom:4px solid #a37a3d; }
+  .drawer-tab:hover{ opacity:.85; }
+
+  /* ===== Search panel (catalog slip) ===== */
+  .catalog-slip{
+    max-width:1180px;
+    margin:0 auto;
+    background:var(--paper);
+    border-radius:0 8px 8px 8px;
+    box-shadow:var(--card-shadow);
+    padding:22px 24px;
+  }
+  .slip-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .search-field{
+    flex:1 1 320px;
+    display:flex;
+    align-items:center;
+    background:#fffdf6;
+    border:1.5px solid var(--paper-2);
+    border-radius:3px;
+    padding:0 12px;
+  }
+  .search-field input{
+    flex:1;
+    border:none;
+    outline:none;
+    background:transparent;
+    padding:13px 8px;
+    font-family:'Inter',sans-serif;
+    font-size:.98rem;
+    color:var(--slate);
+  }
+  .search-field span.icon{ color:var(--muted); font-size:1rem; }
+  .btn{
+    font-family:'Zain',sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    border:none;
+    border-radius:3px;
+    padding:13px 24px;
+    cursor:pointer;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary{ background:var(--ink-2); color:var(--paper); }
+  .btn-ghost{ background:transparent; color:var(--slate); border:1.5px solid var(--paper-2); }
+
+  .chips{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:14px;
+  }
+  .chip{
+    font-family:'Inter',sans-serif;
+    font-size:.8rem;
+    font-weight:500;
+    color:var(--ink-2);
+    background:var(--paper-2);
+    border:none;
+    border-radius:14px;
+    padding:6px 14px;
+    cursor:pointer;
+  }
+  .chip:hover{ background:var(--brass-2); }
+
+  .view-toggle{
+    margin-top:16px;
+    display:flex;
+    gap:18px;
+    border-top:1px dashed var(--paper-2);
+    padding-top:14px;
+    font-family:'Zain',sans-serif;
+    font-weight:700;
+  }
+  .view-toggle button{
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:var(--muted);
+    font-size:.95rem;
+    padding:4px 0;
+    border-bottom:2px solid transparent;
+  }
+  .view-toggle button.active{
+    color:var(--ink-2);
+    border-bottom-color:var(--brass);
+  }
+
+  /* ===== Results ===== */
+  main{
+    max-width:1180px;
+    margin:0 auto;
+    padding:26px 20px 80px;
+  }
+  .status-line{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.8rem;
+    color:var(--muted);
+    margin-bottom:16px;
+    letter-spacing:.5px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(240px,1fr));
+    gap:18px;
+  }
+  .card{
+    position:relative;
+    background:var(--paper);
+    border-radius:2px 8px 8px 2px;
+    box-shadow:var(--card-shadow);
+    padding:18px 16px 16px 20px;
+    display:flex;
+    flex-direction:column;
+    min-height:230px;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    left:0; top:14px; bottom:14px;
+    width:6px;
+    border-radius:3px;
+    background:var(--brass);
+  }
+  .card[data-lang="ar"]::before{ background:var(--plum); }
+  .card[data-lang="fr"]::before{ background:var(--teal); }
+  .card[data-lang="en"]::before{ background:var(--brass); }
+
+  .call-number{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.68rem;
+    color:var(--muted);
+    letter-spacing:.5px;
+    margin-bottom:8px;
+  }
+  .card-title{
+    font-family:'Lora',serif;
+    font-weight:700;
+    font-size:1.08rem;
+    color:var(--slate);
+    line-height:1.35;
+    margin:0 0 6px;
+    direction:ltr;
+    unicode-bidi:plaintext;
+    text-align:start;
+  }
+  .card-title.ar-text{
+    font-family:'Amiri', serif;
+    direction:rtl;
+    font-size:1.2rem;
+  }
+  .card-author{
+    font-size:.85rem;
+    color:var(--muted);
+    margin-bottom:10px;
+    direction:ltr;
+    unicode-bidi:plaintext;
+    text-align:start;
+  }
+  .card-author.ar-text{ direction:rtl; font-family:'Amiri',serif; font-size:.95rem;}
+  .card-meta{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+  .tag{
+    font-size:.68rem;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    background:var(--paper-2);
+    color:var(--ink-2);
+    padding:3px 8px;
+    border-radius:10px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+  }
+  .tag.src{ background:#dccfa9; }
+  .card-spacer{ flex:1; }
+  .card-actions{
+    display:flex;
+    gap:8px;
+    margin-top:8px;
+  }
+  .icon-btn{
+    flex:1;
+    text-align:center;
+    text-decoration:none;
+    font-family:'Zain',sans-serif;
+    font-weight:700;
+    font-size:.85rem;
+    padding:9px 8px;
+    border-radius:3px;
+    cursor:pointer;
+    border:none;
+  }
+  .icon-btn.dl{ background:var(--ink-2); color:var(--paper); }
+  .icon-btn.save{ background:var(--paper-2); color:var(--ink-2); }
+  .icon-btn.save.saved{ background:var(--brass); color:var(--ink); }
+  .icon-btn.details{ background:transparent; color:var(--ink-2); border:1.5px solid var(--paper-2); }
+
+  .empty, .loading{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--muted);
+    font-family:'Zain',sans-serif;
+    font-size:1.1rem;
+  }
+  .spinner{
+    width:34px; height:34px;
+    border:3px solid var(--paper-2);
+    border-top-color:var(--brass);
+    border-radius:50%;
+    margin:0 auto 14px;
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  footer{
+    text-align:center;
+    padding:20px;
+    color:var(--muted);
+    font-size:.75rem;
+    font-family:'Inter',sans-serif;
+  }
+  footer a{ color:var(--brass-2); }
+
+  @media (max-width:640px){
+    .brand-title h1{ font-size:1.7rem; }
+    .catalog-slip{ padding:18px 16px; }
+  }
+
+  /* ===== Screens ===== */
+  .screen{ display:none; }
+  .screen.active{ display:block; }
+
+  .back-bar{
+    max-width:1180px;
+    margin:22px auto 0;
+    padding:0 20px;
+  }
+  .back-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--paper);
+    color:var(--ink-2);
+    border:none;
+    border-radius:20px;
+    padding:9px 18px;
+    font-family:'Zain',sans-serif;
+    font-weight:700;
+    font-size:.92rem;
+    cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .back-btn:hover{ background:var(--brass-2); }
+
+  .nav-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:transparent;
+    color:var(--paper);
+    border:1.5px solid rgba(242,233,214,.35);
+    border-radius:20px;
+    padding:9px 18px;
+    font-family:'Zain',sans-serif;
+    font-weight:700;
+    font-size:.92rem;
+    cursor:pointer;
+  }
+  .nav-link:hover{ background:rgba(242,233,214,.12); }
+
+  .screen-nav{
+    max-width:1180px;
+    margin:22px auto 0;
+    padding:0 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  /* ===== Home screen ===== */
+  .home-wrap{
+    max-width:900px;
+    margin:0 auto;
+    padding:10px 20px 80px;
+    text-align:center;
+  }
+  .greeting-ribbon{
+    position:relative;
+    display:inline-block;
+    margin:18px auto 34px;
+    padding:18px 36px;
+    background:var(--paper);
+    color:var(--ink-2);
+    border-radius:4px;
+    box-shadow:var(--card-shadow);
+    font-family:'Amiri', serif;
+    font-size:1.5rem;
+    font-weight:700;
+  }
+  .greeting-ribbon::before, .greeting-ribbon::after{
+    content:"";
+    position:absolute;
+    top:0; bottom:0;
+    width:10px;
+    background:var(--brass);
+  }
+  .greeting-ribbon::before{ right:-10px; clip-path:polygon(0 0,100% 0,100% 50%,0 100%); border-radius:0 4px 4px 0; }
+  .greeting-ribbon::after{ left:-10px; clip-path:polygon(0 0,100% 0,0 50%,100% 100%); border-radius:4px 0 0 4px; }
+
+  .home-section{
+    background:var(--paper);
+    border-radius:8px;
+    box-shadow:var(--card-shadow);
+    padding:24px 26px;
+    margin-bottom:20px;
+    text-align:start;
+  }
+  .home-section h3{
+    font-family:'Lora',serif;
+    font-style:italic;
+    color:var(--ink-2);
+    font-size:1.15rem;
+    margin:0 0 14px;
+    border-bottom:1px dashed var(--paper-2);
+    padding-bottom:10px;
+  }
+  .home-lang-grid{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .home-lang-btn{
+    flex:1 1 140px;
+    background:#fffdf6;
+    border:2px solid var(--paper-2);
+    border-radius:6px;
+    padding:14px 10px;
+    text-align:center;
+    cursor:pointer;
+    font-family:'Zain',sans-serif;
+    font-weight:700;
+    color:var(--slate);
+    transition:all .2s ease;
+  }
+  .home-lang-btn .li{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.68rem;
+    color:var(--muted);
+    margin-bottom:4px;
+  }
+  .home-lang-btn.selected{
+    border-color:var(--brass);
+    background:var(--brass-2);
+    color:var(--ink);
+  }
+  .home-chips{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .cta-row{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:8px;
+  }
+  .btn-cta{
+    font-family:'Zain',sans-serif;
+    font-weight:800;
+    font-size:1.05rem;
+    padding:16px 34px;
+    border-radius:6px;
+    border:none;
+    cursor:pointer;
+    background:var(--brass);
+    color:var(--ink);
+    box-shadow:var(--card-shadow);
+  }
+  .btn-cta:hover{ filter:brightness(1.08); }
+  .btn-cta.outline{
+    background:transparent;
+    color:var(--paper);
+    border:1.5px solid rgba(242,233,214,.4);
+    box-shadow:none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-title">
+      <h1>SaadLib</h1>
+      <span class="sub">خِزانة الكُتب</span>
+    </div>
+    <div class="catalog-badge">OPEN ACCESS · NO KEY REQUIRED</div>
+  </div>
+  <div class="tagline">كتب عربية وفرنسية وإنجليزية من مصادر مفتوحة — قابلة للقراءة والتحميل والحفظ في جلستك الحالية</div>
+</header>
+
+<!-- ============ SCREEN 1: HOME / SETTINGS ============ -->
+<div class="screen active" id="screen-home">
+  <div class="home-wrap">
+    <div class="greeting-ribbon">سعد يتمنى لكم قراءة ممتعة</div>
+
+    <div class="home-section">
+      <h3>01 · اختر لغة الخزانة</h3>
+      <div class="home-lang-grid" id="homeLangGrid">
+        <button class="home-lang-btn selected" data-lang="all"><span class="li">00 · TOUT</span>الكل</button>
+        <button class="home-lang-btn" data-lang="ar"><span class="li">01 · ARB</span>العربية</button>
+        <button class="home-lang-btn" data-lang="fr"><span class="li">02 · FRA</span>Français</button>
+        <button class="home-lang-btn" data-lang="en"><span class="li">03 · ENG</span>English</button>
+      </div>
+    </div>
+
+    <div class="home-section">
+      <h3>02 · اختر مجالاً للبدء (اختياري)</h3>
+      <div class="home-chips" id="homeChips"></div>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn-cta" id="enterLibraryBtn">📖 ادخل إلى الخزانة</button>
+      <button class="btn-cta outline" id="goSavedFromHomeBtn">★ مكتبتي المحفوظة (<span id="savedCountHome">0</span>)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: SEARCH ============ -->
+<div class="screen" id="screen-search">
+  <div class="screen-nav">
+    <button class="back-btn" data-goto="home">→ الشاشة الرئيسية</button>
+    <button class="nav-link" data-goto="saved">مكتبتي المحفوظة (<span id="savedCountSearch">0</span>)</button>
+  </div>
+
+  <div class="drawers" id="drawers">
+    <button class="drawer-tab active" data-lang="all"><span class="tab-index">00 · TOUT</span>الكل</button>
+    <button class="drawer-tab" data-lang="ar"><span class="tab-index">01 · ARB</span>العربية</button>
+    <button class="drawer-tab" data-lang="fr"><span class="tab-index">02 · FRA</span>Français</button>
+    <button class="drawer-tab" data-lang="en"><span class="tab-index">03 · ENG</span>English</button>
+  </div>
+
+  <div class="catalog-slip">
+    <div class="slip-row">
+      <div class="search-field">
+        <span class="icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="ابحث بعنوان الكتاب أو المؤلف أو الموضوع…">
+      </div>
+      <button class="btn btn-primary" id="searchBtn">بحث</button>
+      <button class="btn btn-ghost" id="randomBtn">اقتراح عشوائي</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <main>
+    <div class="status-line" id="statusLine">اختر لغة أو موضوعًا لبدء البحث في المصادر المفتوحة.</div>
+    <div id="resultsArea"></div>
+  </main>
+</div>
+
+<!-- ============ SCREEN 3: SAVED ============ -->
+<div class="screen" id="screen-saved">
+  <div class="screen-nav">
+    <button class="back-btn" data-goto="home">→ الشاشة الرئيسية</button>
+    <button class="nav-link" data-goto="search">نتائج البحث</button>
+  </div>
+  <main>
+    <div class="status-line">الكتب المحفوظة خلال هذه الجلسة</div>
+    <div id="savedArea"></div>
+  </main>
+</div>
+
+<footer>
+  المصادر: <a href="https://gutendex.com" target="_blank">Gutendex (Project Gutenberg)</a> ·
+  <a href="https://openlibrary.org/developers/api" target="_blank">Open Library</a> ·
+  <a href="https://archive.org/advancedsearch.php" target="_blank">Internet Archive</a> —
+  جميعها واجهات برمجية مجانية لا تتطلب مفتاح API. الحفظ يبقى محفوظًا خلال هذه الجلسة فقط.
+</footer>
+
+<script>
+/* ============ State (in-memory only — no localStorage) ============ */
+const state = {
+  lang: 'all',
+  query: '',
+  results: [],
+  saved: [],
+  view: 'search',
+  loading: false,
+};
+
+const CATEGORIES = {
+  all: [
+    {label:'الأدب', q:'literature'}, {label:'العلوم', q:'science'},
+    {label:'التاريخ', q:'history'}, {label:'الفلسفة', q:'philosophy'},
+    {label:'الشعر', q:'poetry'}, {label:'الأطفال', q:'children'},
+    {label:'الدين', q:'religion'}, {label:'الاقتصاد', q:'economics'},
+  ],
+  ar: [
+    {label:'الأدب العربي', q:'أدب'}, {label:'التاريخ الإسلامي', q:'تاريخ'},
+    {label:'الفلسفة', q:'فلسفة'}, {label:'الشعر', q:'شعر'},
+    {label:'الدين', q:'دين'}, {label:'اللغة', q:'لغة'},
+  ],
+  fr: [
+    {label:'Littérature', q:'littérature'}, {label:'Histoire', q:'histoire'},
+    {label:'Philosophie', q:'philosophie'}, {label:'Poésie', q:'poésie'},
+    {label:'Sciences', q:'sciences'}, {label:'Jeunesse', q:'enfants'},
+  ],
+  en: [
+    {label:'Literature', q:'literature'}, {label:'History', q:'history'},
+    {label:'Philosophy', q:'philosophy'}, {label:'Science', q:'science'},
+    {label:'Poetry', q:'poetry'}, {label:'Children', q:'children'},
+  ]
+};
+
+const els = {
+  drawers: document.getElementById('drawers'),
+  searchInput: document.getElementById('searchInput'),
+  searchBtn: document.getElementById('searchBtn'),
+  randomBtn: document.getElementById('randomBtn'),
+  chips: document.getElementById('chips'),
+  statusLine: document.getElementById('statusLine'),
+  resultsArea: document.getElementById('resultsArea'),
+  savedArea: document.getElementById('savedArea'),
+  savedCountHome: document.getElementById('savedCountHome'),
+  savedCountSearch: document.getElementById('savedCountSearch'),
+  homeLangGrid: document.getElementById('homeLangGrid'),
+  homeChips: document.getElementById('homeChips'),
+  enterLibraryBtn: document.getElementById('enterLibraryBtn'),
+  goSavedFromHomeBtn: document.getElementById('goSavedFromHomeBtn'),
+  screens: {
+    home: document.getElementById('screen-home'),
+    search: document.getElementById('screen-search'),
+    saved: document.getElementById('screen-saved'),
+  },
+};
+
+/* ============ Helpers ============ */
+function isArabic(text){
+  return /[\u0600-\u06FF]/.test(text || '');
+}
+
+function guessCallNumber(item){
+  const langCode = {ar:'AR', fr:'FR', en:'EN'}[item.lang] || 'XX';
+  const src = {gutendex:'G', openlibrary:'O', archive:'A'}[item.source] || 'X';
+  let hash = 0;
+  const str = (item.title||'') + (item.author||'');
+  for(let i=0;i<str.length;i++){ hash = (hash*31 + str.charCodeAt(i)) % 9973; }
+  return `${langCode}-${src}${(100+hash%899)}`;
+}
+
+function renderChips(){
+  const cats = CATEGORIES[state.lang] || CATEGORIES.all;
+  els.chips.innerHTML = cats.map(c => `<button class="chip" data-q="${encodeURIComponent(c.q)}">${c.label}</button>`).join('');
+}
+
+function renderHomeChips(){
+  const cats = CATEGORIES[state.lang] || CATEGORIES.all;
+  els.homeChips.innerHTML = cats.map(c => `<button class="chip" data-q="${encodeURIComponent(c.q)}">${c.label}</button>`).join('');
+}
+
+function setStatus(text){ els.statusLine.textContent = text; }
+
+function updateSavedCounts(){
+  const n = state.saved.length;
+  els.savedCountHome.textContent = n;
+  els.savedCountSearch.textContent = n;
+}
+
+function goToScreen(name){
+  Object.values(els.screens).forEach(s => s.classList.remove('active'));
+  els.screens[name].classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(name === 'saved') renderSaved();
+}
+
+/* ============ API calls (all free, no key) ============ */
+
+// 1) Gutendex — Project Gutenberg, best for English & French
+async function searchGutendex(query, langs){
+  try{
+    const langParam = langs.length ? `&languages=${langs.join(',')}` : '';
+    const url = `https://gutendex.com/books/?search=${encodeURIComponent(query)}${langParam}`;
+    const res = await fetch(url);
+    if(!res.ok) return [];
+    const data = await res.json();
+    return (data.results || []).map(b => {
+      const fmts = b.formats || {};
+      const dl = fmts['application/epub+zip'] || fmts['application/x-mobipocket-ebook']
+              || fmts['text/plain; charset=utf-8'] || fmts['text/plain']
+              || fmts['text/html; charset=utf-8'] || fmts['text/html'] || null;
+      const cover = fmts['image/jpeg'] || null;
+      return {
+        title: b.title,
+        author: (b.authors && b.authors[0] && b.authors[0].name) || 'مؤلف غير معروف',
+        lang: (b.languages && b.languages[0]) || 'en',
+        subjects: (b.subjects || []).slice(0,2),
+        cover, downloadUrl: dl,
+        detailsUrl: `https://www.gutenberg.org/ebooks/${b.id}`,
+        source: 'gutendex', id: `g-${b.id}`,
+      };
+    });
+  }catch(e){ console.error('gutendex error', e); return []; }
+}
+
+// 2) Open Library — metadata + covers, wide multilingual catalog
+async function searchOpenLibrary(query, langCode){
+  try{
+    const langMap = {ar:'ara', fr:'fre', en:'eng'};
+    const langParam = langCode ? `&language=${langMap[langCode]}` : '';
+    const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}${langParam}&limit=20`;
+    const res = await fetch(url);
+    if(!res.ok) return [];
+    const data = await res.json();
+    return (data.docs || []).map(d => {
+      const ia = (d.ia && d.ia[0]) || null;
+      return {
+        title: d.title,
+        author: (d.author_name && d.author_name[0]) || 'مؤلف غير معروف',
+        lang: langCode || (d.language && d.language[0]) || 'en',
+        subjects: (d.subject || []).slice(0,2),
+        cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null,
+        downloadUrl: ia ? `https://archive.org/download/${ia}` : null,
+        detailsUrl: `https://openlibrary.org${d.key}`,
+        source: 'openlibrary', id: `o-${d.key}`,
+      };
+    });
+  }catch(e){ console.error('openlibrary error', e); return []; }
+}
+
+// 3) Internet Archive advancedsearch — best coverage for Arabic texts
+async function searchArchive(query, langName){
+  try{
+    let q = `(${query}) AND mediatype:(texts)`;
+    if(langName) q += ` AND language:(${langName})`;
+    const url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}`
+      + `&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=language`
+      + `&rows=20&page=1&output=json`;
+    const res = await fetch(url);
+    if(!res.ok) return [];
+    const data = await res.json();
+    const docs = (data.response && data.response.docs) || [];
+    return docs.map(d => ({
+      title: Array.isArray(d.title) ? d.title[0] : d.title,
+      author: Array.isArray(d.creator) ? d.creator[0] : (d.creator || 'مؤلف غير معروف'),
+      lang: langName === 'Arabic' ? 'ar' : (langName === 'French' ? 'fr' : (langName === 'English' ? 'en' : 'ar')),
+      subjects: [],
+      cover: `https://archive.org/services/img/${d.identifier}`,
+      downloadUrl: `https://archive.org/download/${d.identifier}/${d.identifier}.pdf`,
+      detailsUrl: `https://archive.org/details/${d.identifier}`,
+      source: 'archive', id: `a-${d.identifier}`,
+    }));
+  }catch(e){ console.error('archive error', e); return []; }
+}
+
+async function runSearch(query){
+  state.loading = true;
+  renderResults();
+  setStatus('جارٍ البحث في Gutendex و Open Library و Internet Archive…');
+
+  const tasks = [];
+  const q = query && query.trim() ? query.trim() : 'book';
+
+  if(state.lang === 'all'){
+    tasks.push(searchGutendex(q, ['en','fr']));
+    tasks.push(searchOpenLibrary(q, null));
+    tasks.push(searchArchive(q, 'Arabic'));
+  } else if(state.lang === 'ar'){
+    // Gutenberg/Gutendex has almost no Arabic titles — Internet Archive is primary source
+    tasks.push(searchArchive(q, 'Arabic'));
+    tasks.push(searchOpenLibrary(q, 'ar'));
+  } else if(state.lang === 'fr'){
+    tasks.push(searchGutendex(q, ['fr']));
+    tasks.push(searchOpenLibrary(q, 'fr'));
+  } else if(state.lang === 'en'){
+    tasks.push(searchGutendex(q, ['en']));
+    tasks.push(searchOpenLibrary(q, 'en'));
+  }
+
+  const settled = await Promise.allSettled(tasks);
+  let combined = [];
+  settled.forEach(r => { if(r.status === 'fulfilled') combined = combined.concat(r.value); });
+
+  // de-dup by title+author roughly, keep first occurrence
+  const seen = new Set();
+  combined = combined.filter(item => {
+    const key = (item.title||'').toLowerCase().trim() + '|' + (item.author||'').toLowerCase().trim();
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  state.results = combined;
+  state.loading = false;
+
+  if(combined.length === 0){
+    setStatus('لا توجد نتائج مطابقة — جرّب كلمة بحث أخرى أو موضوعًا مختلفًا.');
+  } else {
+    setStatus(`تم العثور على ${combined.length} كتابًا.`);
+  }
+  renderResults();
+}
+
+/* ============ Rendering ============ */
+function bookCardHTML(item){
+  const titleClass = isArabic(item.title) ? 'ar-text' : '';
+  const authorClass = isArabic(item.author) ? 'ar-text' : '';
+  const callNo = guessCallNumber(item);
+  const isSaved = state.saved.some(s => s.id === item.id);
+  const langLabel = {ar:'العربية', fr:'Français', en:'English'}[item.lang] || item.lang;
+  const srcLabel = {gutendex:'Gutenberg', openlibrary:'Open Library', archive:'Internet Archive'}[item.source];
+
+  return `
+    <div class="card" data-lang="${item.lang}">
+      <div class="call-number">${callNo}</div>
+      <div class="card-title ${titleClass}">${escapeHtml(item.title || 'بدون عنوان')}</div>
+      <div class="card-author ${authorClass}">${escapeHtml(item.author || '')}</div>
+      <div class="card-meta">
+        <span class="tag">${langLabel}</span>
+        <span class="tag src">${srcLabel}</span>
+        ${(item.subjects||[]).slice(0,1).map(s=>`<span class="tag">${escapeHtml(String(s).slice(0,20))}</span>`).join('')}
+      </div>
+      <div class="card-spacer"></div>
+      <div class="card-actions">
+        ${item.downloadUrl
+          ? `<a class="icon-btn dl" href="${item.downloadUrl}" target="_blank" rel="noopener">⬇ تحميل</a>`
+          : `<a class="icon-btn dl" href="${item.detailsUrl}" target="_blank" rel="noopener">↗ عرض</a>`}
+        <button class="icon-btn save ${isSaved?'saved':''}" data-id="${item.id}">${isSaved ? '★ محفوظ' : '☆ حفظ'}</button>
+      </div>
+    </div>`;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderResults(){
+  updateSavedCounts();
+
+  if(state.loading){
+    els.resultsArea.innerHTML = `<div class="loading"><div class="spinner"></div>جارٍ التحميل من المصادر المفتوحة…</div>`;
+    return;
+  }
+
+  if(state.results.length === 0){
+    els.resultsArea.innerHTML = `<div class="empty">استخدم شريط البحث أعلاه أو اختر أحد المواضيع للبدء.</div>`;
+    return;
+  }
+
+  els.resultsArea.innerHTML = `<div class="grid">${state.results.map(bookCardHTML).join('')}</div>`;
+}
+
+function renderSaved(){
+  updateSavedCounts();
+  if(state.saved.length === 0){
+    els.savedArea.innerHTML = `<div class="empty">لم تحفظ أي كتاب بعد. اضغط "☆ حفظ" على أي كتاب من شاشة البحث لإضافته هنا (يبقى محفوظًا خلال هذه الجلسة فقط).</div>`;
+  } else {
+    els.savedArea.innerHTML = `<div class="grid">${state.saved.map(bookCardHTML).join('')}</div>`;
+  }
+}
+
+/* ============ Events ============ */
+
+// --- Home screen: language selection ---
+els.homeLangGrid.addEventListener('click', (e) => {
+  const btn = e.target.closest('.home-lang-btn');
+  if(!btn) return;
+  document.querySelectorAll('.home-lang-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.lang = btn.dataset.lang;
+
+  // keep the search-screen drawer tabs in sync
+  document.querySelectorAll('.drawer-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === state.lang);
+  });
+  renderHomeChips();
+  renderChips();
+});
+
+// --- Home screen: quick category chips jump straight into the library with a search ---
+els.homeChips.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  const q = decodeURIComponent(chip.dataset.q);
+  els.searchInput.value = q;
+  goToScreen('search');
+  runSearch(q);
+});
+
+// --- Home screen: main call-to-action buttons ---
+els.enterLibraryBtn.addEventListener('click', () => {
+  goToScreen('search');
+  if(els.searchInput.value.trim()){
+    runSearch(els.searchInput.value.trim());
+  } else {
+    setStatus('اختر موضوعًا من الأسفل أو اكتب كلمة بحث.');
+  }
+});
+
+els.goSavedFromHomeBtn.addEventListener('click', () => goToScreen('saved'));
+
+// --- Back / nav buttons on the other screens ---
+document.querySelectorAll('[data-goto]').forEach(btn => {
+  btn.addEventListener('click', () => goToScreen(btn.dataset.goto));
+});
+
+// --- Search screen: language drawer tabs ---
+els.drawers.addEventListener('click', (e) => {
+  const btn = e.target.closest('.drawer-tab');
+  if(!btn) return;
+  document.querySelectorAll('.drawer-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.lang = btn.dataset.lang;
+
+  // keep the home screen language buttons in sync
+  document.querySelectorAll('.home-lang-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.lang === state.lang);
+  });
+  renderChips();
+  renderHomeChips();
+  if(els.searchInput.value.trim()){
+    runSearch(els.searchInput.value.trim());
+  } else {
+    setStatus('اختر موضوعًا من الأسفل أو اكتب كلمة بحث.');
+    state.results = [];
+    renderResults();
+  }
+});
+
+els.searchBtn.addEventListener('click', () => runSearch(els.searchInput.value));
+els.searchInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') runSearch(els.searchInput.value); });
+
+els.randomBtn.addEventListener('click', () => {
+  const pools = {
+    all: ['adventure','poetry','history','science'],
+    ar: ['رواية','شعر','تاريخ','فلسفة'],
+    fr: ['roman','poésie','histoire','conte'],
+    en: ['novel','poetry','history','adventure'],
+  };
+  const pool = pools[state.lang] || pools.all;
+  const q = pool[Math.floor(Math.random()*pool.length)];
+  els.searchInput.value = q;
+  runSearch(q);
+});
+
+els.chips.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  const q = decodeURIComponent(chip.dataset.q);
+  els.searchInput.value = q;
+  runSearch(q);
+});
+
+// --- Save / unsave a book from either the search results grid or the saved grid ---
+function handleSaveClick(e){
+  const saveBtn = e.target.closest('.icon-btn.save');
+  if(!saveBtn) return;
+  const id = saveBtn.dataset.id;
+  const item = state.results.find(x => x.id === id) || state.saved.find(x => x.id === id);
+  if(!item) return;
+
+  const idx = state.saved.findIndex(x => x.id === id);
+  if(idx >= 0){
+    state.saved.splice(idx,1);
+  } else {
+    state.saved.push(item);
+  }
+  renderResults();
+  renderSaved();
+}
+els.resultsArea.addEventListener('click', handleSaveClick);
+els.savedArea.addEventListener('click', handleSaveClick);
+
+/* ============ Init ============ */
+renderChips();
+renderHomeChips();
+renderResults();
+updateSavedCounts();
+</script>
+</body>
+</html>
